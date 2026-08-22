@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eef1f7">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>김용환 — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* ---- Liquid Glass palette: soft daylight base, saturated refracted accents ---- */
+    --bg-0: #eef1f7;
+    --bg-1: #f7f8fb70;
+    --ink: #1c1f2b;
+    --ink-dim: #4b4f63;
+    --muted: #6b7086;
+    --line: rgba(15,23,42,0.12);
+    --line-soft: rgba(15,23,42,0.07);
+
+    --glass: rgba(255,255,255,0.22);
+    --glass-strong: rgba(255,255,255,0.38);
+    --glass-border: rgba(255,255,255,0.5);
+    --glass-rim: rgba(255,255,255,0.88);
+
+    --accent-1: #4a63e0;
+    --accent-2: #e06b2e;
+    --good: #1fa97a;
+
+    --font-display: "Space Grotesk", sans-serif;
+    --font-mono: "IBM Plex Mono", monospace;
+    --gutter: clamp(22px, 6.5vw, 104px);
+    --radius-lg: 34px;
+    --radius-md: 22px;
+    --radius-sm: 14px;
+
+    /* driven by master scroll timeline via JS */
+    --hue: 0deg;
+    --sheen-x: 30%;
+    --sheen-y: 20%;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; background: var(--bg-0); }
+  html.no-motion, html.no-motion * { scroll-behavior: auto !important; }
+  body {
+    margin: 0; background: var(--bg-0); color: var(--ink); font-family: var(--font-display);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  ::selection { background: var(--accent-1); color: #f7f8fb; }
+  .mono { font-family: var(--font-mono); }
+  .eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-1); display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-weight: 500; }
+  .eyebrow::before { content: ""; width: 18px; height: 1px; background: var(--accent-1); }
+  .section { position: relative; padding: 130px var(--gutter); max-width: 1080px; margin: 0 auto; }
+  .section h2 { font-size: clamp(27px, 3.6vw, 35px); font-weight: 600; line-height: 1.3; margin: 0 0 8px; letter-spacing: -0.01em; }
+  .section .lede { font-size: 14.5px; color: var(--muted); line-height: 1.7; max-width: 620px; margin: 0 0 32px; }
+
+  /* ---------- Background scene: liquid, hue-shifting, filtered through SVG turbulence ---------- */
+  #bg-scene {
+    position: fixed; inset: 0; z-index: 0; overflow: hidden;
+    background: radial-gradient(ellipse 130% 90% at 50% -10%, #ffffff 0%, var(--bg-0) 62%);
+    filter: hue-rotate(var(--hue));
+    transition: filter 0.05s linear;
+  }
+  .blob { position: absolute; border-radius: 50%; filter: blur(110px) url(#liquidWarp); will-change: transform, filter; mix-blend-mode: normal; }
+  .blob--1 { width: 52vw; height: 52vw; top: -14%; left: -12%; background: radial-gradient(circle at 30% 30%, var(--accent-1), transparent 70%); opacity: 0.30; }
+  .blob--2 { width: 46vw; height: 46vw; top: 26%; right: -14%; background: radial-gradient(circle at 60% 40%, var(--accent-2), transparent 70%); opacity: 0.24; }
+  .blob--3 { width: 40vw; height: 40vw; bottom: -16%; left: 24%; background: radial-gradient(circle at 50% 50%, var(--good), transparent 70%); opacity: 0.22; }
+
+  .grain { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.025; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .cursor-glow { position: fixed; top: 0; left: 0; width: 520px; height: 520px; border-radius: 50%; pointer-events: none; z-index: 1;
+    background: radial-gradient(circle, rgba(74,99,224,0.14), transparent 72%); mix-blend-mode: normal;
+    transform: translate(-50%, -50%); opacity: 0; transition: opacity 0.4s ease; }
+
+  main { position: relative; z-index: 2; }
+
+  /* ---------- Dot rail ---------- */
+  .dot-rail { position: fixed; right: 26px; top: 50%; transform: translateY(-50%); z-index: 45; display: flex; flex-direction: column; gap: 15px; }
+  .dot-rail__item { position: relative; display: flex; align-items: center; justify-content: flex-end; }
+  .dot-rail__dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(15,23,42,0.18); border: 1px solid rgba(15,23,42,0.22); transition: all 0.3s ease; }
+  .dot-rail__label { position: absolute; right: 20px; font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-dim); white-space: nowrap;
+    padding: 5px 10px; border-radius: 8px; background: rgba(255,255,255,0.8); border: 1px solid var(--glass-border); backdrop-filter: blur(14px);
+    box-shadow: 0 4px 14px rgba(15,23,42,0.16);
+    opacity: 0; transform: translateX(6px); transition: opacity 0.2s ease, transform 0.2s ease; pointer-events: none; }
+  .dot-rail__item.is-active .dot-rail__dot { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); width: 9px; height: 9px; box-shadow: 0 0 0 4px rgba(109,139,255,0.22); }
+  .dot-rail__item.is-active .dot-rail__label { opacity: 1; transform: translateX(0); }
+
+  /* ---------- Liquid Glass surfaces ----------
+     Layered: base translucent tint -> backdrop blur/saturate (the "glass") ->
+     a moving specular sheen (tracks pointer / scroll progress) ->
+     a bright rim-light top edge -> faint chromatic fringe on the border. */
+  .glass {
+    /* Fixed light source, top-left: a tight specular hotspot + a broader
+       directional wash, both fading toward the opposite corner where the
+       glass instead picks up a faint dark cast (the "shadowed" underside). */
+    background:
+      radial-gradient(52% 38% at 14% 4%, rgba(255,255,255,0.95), rgba(255,255,255,0.25) 55%, transparent 78%),
+      linear-gradient(160deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.08) 30%, rgba(255,255,255,0) 52%),
+      radial-gradient(60% 50% at 92% 100%, rgba(15,23,42,0.05), transparent 70%),
+      var(--glass);
+    border-top: 1px solid rgba(255,255,255,0.95);
+    border-left: 1px solid rgba(255,255,255,0.6);
+    border-right: 1px solid rgba(15,23,42,0.1);
+    border-bottom: 1px solid rgba(15,23,42,0.16);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(30px) saturate(1.7) brightness(1.05);
+    -webkit-backdrop-filter: blur(30px) saturate(1.7) brightness(1.05);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.5) inset,
+      0 -18px 40px rgba(255,255,255,0.05) inset,
+      0 20px 30px rgba(15,23,42,0.05) inset,
+      0 10px 24px rgba(15,23,42,0.08),
+      0 30px 60px rgba(15,23,42,0.06);
+    position: relative;
+    overflow: hidden;
+  }
+  .glass::before {
+    /* moving liquid sheen — a tight, bright glint rather than a soft wash,
+       so it reads as a reflection catching the light instead of a tint */
+    content: "";
+    position: absolute;
+    inset: -40%;
+    background: radial-gradient(circle at var(--sheen-x) var(--sheen-y), rgba(255,255,255,0.65), transparent 28%);
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+  .glass::after {
+    /* rim light + faint chromatic fringe along the top edge */
+    content: "";
+    position: absolute; top: 0; left: 6%; right: 6%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,159,214,0.5) 15%, rgba(255,255,255,0.95) 50%, rgba(139,190,255,0.5) 85%, transparent);
+  }
+  /* Fallback for browsers without backdrop-filter support (or when it's
+     disabled) — without this, .glass panels can look like their background
+     was deleted entirely since the base tint alone is quite transparent. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass { background: #f4f6fb; }
+  }
+
+  /* ---------- Hero ---------- */
+  .hero { min-height: 100vh; display: flex; align-items: center; padding: 0 var(--gutter); }
+  .hero__inner { max-width: 700px; }
+  .hero .name-wrap { display: inline-block; }
+  .hero .name { font-size: clamp(46px, 7.4vw, 76px); font-weight: 700; letter-spacing: -0.02em; margin: 32px 0 10px; line-height: 1.03; color: var(--ink); }
+  .hero .name .char { display: inline-block; }
+  .hero .name-en { font-size: 14.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+    margin: 0 0 26px; width: 100%; text-align: center; }
+  .hero .role-row { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+  .hero .role-row .bar { width: 26px; height: 2px; border-radius: 999px; background: linear-gradient(90deg, var(--accent-1), var(--accent-2)); }
+  .hero .role { font-family: var(--font-mono); font-size: 14.5px; color: var(--accent-1); font-weight: 500; }
+  .hero .desc { font-size: 16px; line-height: 1.85; color: var(--muted); max-width: 500px; margin: 0; }
+
+  /* ---------- Chapter (project cover) ---------- */
+  .chapter { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 0 var(--gutter); position: relative; perspective: 1400px; }
+  .chapter__glow { position: absolute; inset: -20% -10%; z-index: -1; opacity: 0; pointer-events: none;
+    background: radial-gradient(ellipse 60% 50% at 70% 40%, var(--c-glow, var(--accent-1)) 0%, transparent 65%); filter: blur(6px); }
+  [data-accent="violet"] { --c-glow: rgba(74,99,224,0.20); --wm-a: #4a63e0; --wm-b: #a9b8f5; }
+  [data-accent="amber"] { --c-glow: rgba(224,107,46,0.18); --wm-a: #e06b2e; --wm-b: #f2b98e; }
+  .chapter__watermark { position: absolute; top: 50%; right: 2%; transform: translateY(-50%); font-family: var(--font-mono); font-weight: 700;
+    font-size: clamp(170px, 27vw, 380px); line-height: 1; color: transparent;
+    background: linear-gradient(135deg, var(--wm-a, var(--accent-1)), var(--wm-b, var(--accent-2)));
+    -webkit-background-clip: text; background-clip: text; opacity: 0.16;
+    pointer-events: none; user-select: none; }
+  .chapter__panel { padding: 52px clamp(28px, 4.5vw, 60px); max-width: 840px; transform-style: preserve-3d; will-change: transform; }
+  .chapter__title-row { display: flex; align-items: center; gap: 20px; }
+  .chapter__title-row .chapter__logo { margin: 0; }
+  .chapter__title-row .chapter__name { margin: 0; }
+  .chapter__logo { width: 64px; height: 64px; border-radius: 18px; flex: none; display: block; object-fit: contain;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.16); }
+  .chapter__accent-bar { width: 46px; height: 3px; border-radius: 999px; margin-bottom: 20px;
+    background: linear-gradient(90deg, var(--wm-a, var(--accent-1)), var(--wm-b, var(--accent-2))); }
+  .chapter__index { font-family: var(--font-mono); font-size: 13px; color: var(--ink-dim); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .chapter__index .n { color: var(--accent-1); font-weight: 600; }
+  .chapter__index .total { color: var(--muted); }
+  .chapter__name { font-size: clamp(48px, 8.2vw, 92px); font-weight: 700; line-height: 1.02; letter-spacing: -0.025em; margin: 0 0 22px; color: var(--ink); }
+  .chapter__tagline { font-size: 15.5px; color: var(--ink-dim); line-height: 1.65; max-width: 520px; margin: 0 0 24px; }
+  .chapter__meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .chapter__meta div { font-size: 10px; color: var(--muted); padding: 9px 14px; border-radius: var(--radius-sm); background: rgba(255,255,255,0.05); border: 1px solid var(--line-soft); }
+  .chapter__meta strong { display: block; font-size: 12.5px; color: var(--ink); font-weight: 600; margin-top: 3px; }
+
+  /* ---------- Work item ---------- */
+  .work-item { border-top: 1px solid var(--line-soft); }
+  .work-item__head { margin-bottom: 36px; }
+  .work-item__label { font-family: var(--font-mono); font-size: 11px; color: var(--accent-1); letter-spacing: 0.06em; margin-bottom: 12px; font-weight: 500; }
+  .work-item__title { font-size: clamp(24px, 3.2vw, 32px); font-weight: 600; margin: 0 0 12px; color: var(--ink); letter-spacing: -0.01em; }
+  .work-item__summary { font-size: 15px; color: var(--muted); line-height: 1.75; margin: 0; }
+
+  .proj-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin: 0 0 46px; }
+  .proj-meta__item { padding: 17px 19px; border-radius: var(--radius-md); }
+  .proj-meta__item .k { font-family: var(--font-mono); font-size: 10px; color: var(--accent-1); letter-spacing: 0.06em; margin-bottom: 6px; font-weight: 500; }
+  .proj-meta__item .v { font-size: 13.5px; font-weight: 500; color: var(--ink); }
+
+  .subsection { margin-top: 30px; padding: 36px clamp(22px, 3.2vw, 44px); border-radius: var(--radius-lg); }
+  .subsection__label { font-family: var(--font-display); font-size: 20px; color: var(--ink); letter-spacing: -0.01em; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; font-weight: 700; }
+  .subsection__label::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-1); box-shadow: 0 0 8px var(--accent-1); }
+
+  .body-text { font-size: 15px; line-height: 1.9; color: var(--ink-dim); }
+  .body-text code { background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 5px; font-family: var(--font-mono); font-size: 12.5px; color: var(--accent-1); }
+  .body-text + .body-text { margin-top: 14px; }
+
+  /* ---------- Code window (macOS-style editor chrome + rich syntax, in a glass shell) ---------- */
+  .code-window { border-radius: var(--radius-md); overflow: hidden; margin-top: 18px;
+    box-shadow: 0 6px 16px rgba(15,23,42,0.1);
+    border: 1px solid rgba(255,255,255,0.08); }
+  .code-window__bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: rgba(255,255,255,0.05); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.08); border-top-left-radius: var(--radius-md); border-top-right-radius: var(--radius-md); }
+  .tl-dots { display: flex; gap: 6px; flex: none; }
+  .tl-dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+  .tl-dots i:nth-child(1) { background: #ff5f57; }
+  .tl-dots i:nth-child(2) { background: #febc2e; }
+  .tl-dots i:nth-child(3) { background: #28c840; }
+  .code-window__file { font-size: 11px; color: #9aa3c0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .code-window__file em { color: #5c6480; font-style: normal; }
+  .code-window__tag { font-size: 10px; color: #a9b7ff; background: rgba(124,147,255,0.18); padding: 4px 10px; border-radius: 999px; flex: none; }
+  .code-window__body { background: rgba(10,12,22,0.75); backdrop-filter: blur(20px); padding: 20px 22px; overflow-x: auto; border-bottom-left-radius: var(--radius-md); border-bottom-right-radius: var(--radius-md); }
+  .code-window__body pre { margin: 0; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.75; color: #cbd2e6; }
+  .code-window__body .kw { color: #7c93ff; }
+  .code-window__body .an { color: #e0a640; }
+  .code-window__body .fn { color: #6bc7a0; }
+  .code-window__body .typ { color: #59c2ff; }
+  .code-window__body .str { color: #c3e88d; }
+  .code-window__body .cn { color: #f78c6c; }
+  .code-window__body .cm { color: #6b7394; font-style: italic; }
+
+  .phase-flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin: 26px 0 0; }
+  .phase-box { flex: 1; min-width: 130px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); border-radius: var(--radius-sm); padding: 14px 16px; backdrop-filter: blur(16px); }
+  .phase-box .num { font-family: var(--font-mono); font-size: 9.5px; color: var(--accent-1); margin-bottom: 6px; }
+  .phase-box .name { font-size: 12.5px; font-weight: 600; margin-bottom: 4px; color: var(--ink); }
+  .phase-box .desc { font-size: 10.5px; color: var(--muted); line-height: 1.5; }
+  .phase-box.no-tx { border-style: dashed; background: transparent; }
+  .phase-arrow { display: flex; align-items: center; color: var(--muted); font-size: 14px; }
+
+  .tx-compare { margin: 26px 0 0; display: flex; flex-direction: column; gap: 18px; }
+  .tx-row__label { font-size: 11.5px; color: var(--muted); margin-bottom: 7px; display: flex; justify-content: space-between; }
+  .tx-row__label .dur { font-family: var(--font-mono); color: var(--accent-1); font-weight: 500; }
+  .tx-bar-track { position: relative; height: 44px; background: rgba(255,255,255,0.05); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); overflow: hidden; }
+  .tx-bar-fill { position: absolute; top: 0; left: 0; width: 0%; height: 100%; border-radius: var(--radius-sm); background: linear-gradient(90deg, rgba(109,139,255,0.55), rgba(53,80,201,0.55)); }
+
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin: 26px 0 0; }
+  .stat-card { padding: 22px 19px; border-radius: var(--radius-md); text-align: left; }
+  .stat-card .num { font-family: var(--font-mono); font-size: 32px; font-weight: 600; color: var(--good); line-height: 1; text-shadow: 0 0 24px rgba(53,224,161,0.35); }
+  .stat-card .lbl { font-size: 11px; color: var(--muted); margin-top: 9px; }
+
+  table.metrics { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12.5px; }
+  table.metrics th, table.metrics td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line-soft); }
+  table.metrics th { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); font-weight: 500; }
+  table.metrics td { color: var(--ink-dim); }
+  table.metrics td.delta { color: var(--good); font-family: var(--font-mono); font-weight: 500; }
+
+  .stub-box { border: 1px dashed var(--glass-border); border-radius: var(--radius-lg); padding: 40px 28px; margin-top: 8px; text-align: center; color: var(--muted); font-size: 13px; background: rgba(255,255,255,0.03); }
+  .stub-box .mono { font-size: 11px; color: var(--accent-1); }
+
+  /* ---------- Pipeline flow (Project 02) ---------- */
+  .pipeline { position: relative; margin: 26px 0 0; padding-left: 34px; }
+  .pipeline__track { position: absolute; left: 6px; top: 8px; bottom: 8px; width: 1px; background: var(--line-soft); }
+  .pipeline__track-fill { position: absolute; left: 0; top: 0; width: 1px; height: 100%; background: linear-gradient(180deg, #9db2f5, var(--accent-1)); transform-origin: top; transform: scaleY(0); box-shadow: 0 0 12px rgba(74,99,224,0.5); }
+  .pipeline__step { position: relative; padding-bottom: 26px; }
+  .pipeline__step:last-child { padding-bottom: 0; }
+  .pipeline__dot { position: absolute; left: -33px; top: 4px; width: 11px; height: 11px; border-radius: 50%; background: var(--bg-0); border: 1px solid var(--line); }
+  .pipeline__step.is-guard .pipeline__dot { border-color: var(--accent-1); box-shadow: 0 0 0 3px rgba(74,99,224,0.22); }
+  .pipeline__name { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--ink); }
+  .pipeline__detail { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .pipeline__guard { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .guard-chip { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.06em; color: #f7f8fb; background: var(--accent-1); padding: 3px 9px; border-radius: 999px; font-weight: 700; box-shadow: 0 4px 12px rgba(74,99,224,0.4); }
+  .pipeline__guard span:last-child { font-size: 12px; color: var(--ink-dim); }
+  .pipeline__caption { margin-top: 22px; font-size: 12px; color: var(--muted); line-height: 1.7; }
+
+  /* ---------- Pattern cards (numbered) ---------- */
+  .pattern-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .pattern-num { flex: none; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: #0b0d16; background: var(--accent-1); box-shadow: 0 6px 20px rgba(109,139,255,0.45); }
+  .pattern-title { font-size: 17.5px; font-weight: 600; color: var(--ink); }
+  .pattern-tag { display: inline-block; margin-top: 4px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.05em; color: var(--accent-1); }
+  .scenario-box { border-left: 2px solid var(--accent-1); padding: 13px 17px; margin: 4px 0 18px; background: rgba(74,99,224,0.08); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  .scenario-box .lbl { font-family: var(--font-mono); font-size: 9.5px; color: var(--accent-1); letter-spacing: 0.06em; margin-bottom: 6px; }
+  .scenario-box p { margin: 0; font-size: 13.5px; line-height: 1.8; color: var(--ink-dim); }
+  .intent-box { border-left: 2px solid var(--good); padding: 13px 17px; margin-top: 30px; background: rgba(53,224,161,0.08); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  .intent-box .lbl { font-family: var(--font-mono); font-size: 9.5px; color: var(--good); letter-spacing: 0.06em; margin-bottom: 6px; }
+  .intent-box p { margin: 0; font-size: 13.5px; line-height: 1.8; color: var(--ink-dim); }
+  .pattern-block + .pattern-block { margin-top: 46px; padding-top: 42px; border-top: 1px solid var(--line-soft); }
+
+  /* ---------- Check result cards ---------- */
+  .check-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 26px 0 0; }
+  .check-card { padding: 22px 19px; border-radius: var(--radius-md); }
+  .check-card .mark { width: 27px; height: 27px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: rgba(53,224,161,0.18); color: var(--good); font-size: 13px; margin-bottom: 12px; box-shadow: 0 0 16px rgba(53,224,161,0.25); }
+  .check-card .from { font-size: 11px; color: var(--muted); }
+  .check-card .to { font-size: 13.5px; color: var(--ink); font-weight: 500; margin-top: 4px; }
+
+  /* ---------- Experience / Skills / Contact ---------- */
+  .timeline { position: relative; margin-top: 8px; padding-left: 30px; }
+  .timeline__track { position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: var(--line-soft); }
+  .timeline__track-fill { position: absolute; left: 0; top: 0; width: 1px; height: 100%; background: linear-gradient(180deg, #9db2f5, var(--accent-1)); transform-origin: top; transform: scaleY(0); box-shadow: 0 0 12px rgba(74,99,224,0.5); }
+  .timeline__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 30px; }
+  .timeline__item { position: relative; display: grid; grid-template-columns: 110px 1fr; gap: 16px; }
+  .timeline__dot { position: absolute; left: -34px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--bg-0); border: 1px solid var(--accent-1); box-shadow: 0 0 0 3px rgba(74,99,224,0.22); }
+  .timeline__period { font-size: 12px; color: var(--muted); font-family: var(--font-mono); }
+  .timeline__org { font-size: 16px; font-weight: 600; color: var(--ink); }
+  .timeline__role { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin: 30px 0 52px; }
+  .skills-group .k { font-family: var(--font-mono); font-size: 10.5px; color: var(--accent-1); letter-spacing: 0.06em; margin-bottom: 12px; font-weight: 500; }
+  .skills-group .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .skill-tag { font-size: 11.5px; padding: 7px 13px; border: 1px solid var(--glass-border); border-radius: 999px; background: var(--glass); color: var(--ink-dim); transition: transform 0.25s ease, border-color 0.25s ease, color 0.25s ease, background 0.25s ease; backdrop-filter: blur(16px); }
+  .skill-tag:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.4); color: var(--ink); background: var(--glass-strong); }
+
+  .contact-card { padding: 60px clamp(24px, 5vw, 68px); border-radius: var(--radius-lg); text-align: center; margin-top: 10px; }
+  .contact__email { display: inline-block; font-family: var(--font-mono); font-size: clamp(20px, 3.6vw, 30px); text-decoration: none;
+    color: var(--accent-1); border-bottom: 1px solid transparent; padding-bottom: 4px; text-shadow: 0 0 30px rgba(109,139,255,0.35); }
+  .contact__email:hover { border-color: var(--accent-1); }
+  .contact__links { display: flex; gap: 14px; margin-top: 26px; justify-content: center; }
+  .contact__links a { font-size: 11.5px; text-decoration: none; color: var(--ink-dim); padding: 9px 18px; border-radius: 999px; border: 1px solid var(--glass-border); background: var(--glass); transition: background 0.25s ease, border-color 0.25s ease; backdrop-filter: blur(16px); }
+  .contact__links a:hover { background: var(--glass-strong); border-color: rgba(255,255,255,0.4); }
+
+  footer { position: relative; z-index: 2; padding: 30px var(--gutter) 40px; max-width: 1080px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); border-top: 1px solid var(--line-soft); }
+  .back-top { color: var(--muted); text-decoration: none; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--glass-border); background: var(--glass); transition: color 0.25s ease, border-color 0.25s ease; backdrop-filter: blur(16px); }
+  .back-top:hover { color: var(--ink); border-color: rgba(255,255,255,0.4); }
+
+  .draft-note { position: relative; z-index: 2; max-width: 1080px; margin: 0 auto; padding: 14px var(--gutter); font-size: 11px; color: var(--ink-dim);
+    display: flex; gap: 10px; align-items: center; }
+  .draft-note::before { content: "✦"; color: var(--accent-1); }
+
+  @media (max-width: 900px) {
+    .dot-rail { display: none; }
+  }
+  @media (max-width: 720px) {
+    .proj-meta, .phase-flow { grid-template-columns: 1fr; }
+    .phase-flow { flex-direction: column; }
+    .phase-arrow { transform: rotate(90deg); align-self: center; }
+    .timeline__item { grid-template-columns: 1fr; }
+    .chapter__watermark { font-size: 100px; }
+    .chapter__panel { padding: 32px 24px; }
+    .chapter__title-row { gap: 12px; }
+    .chapter__logo { width: 44px; height: 44px; border-radius: 13px; }
+    footer { flex-direction: column; gap: 14px; text-align: center; }
+  }
+
+  html.no-motion [data-reveal], html.no-motion .tx-bar-fill, html.no-motion .timeline__track-fill {
+    opacity: 1 !important; transform: none !important; filter: none !important;
+  }
+
+  /* GSAP ScrollTrigger wraps pinned .chapter sections in a spacer div that
+     is much taller than the viewport (it reserves the full pinned scroll
+     distance) and scrolls normally underneath the fixed card. Giving it a
+     solid background (as an earlier fix attempted) makes that tall solid
+     rectangle visibly scroll/"follow" behind the pinned panel — worse than
+     the original issue. Keep it transparent; the fixed #bg-scene layer
+     already covers the full viewport at all times.
+  */
+  .pin-spacer { background: transparent; }
+</style>
+</head>
+<body>
+
+<!-- SVG liquid-glass distortion filter, animated by the master timeline -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="liquidWarp" x="-50%" y="-50%" width="200%" height="200%">
+    <feTurbulence id="liquidTurb" type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="noise"/>
+    <feDisplacementMap id="liquidDisp" in="SourceGraphic" in2="noise" scale="70" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<div id="bg-scene" aria-hidden="true">
+  <div class="blob blob--1"></div>
+  <div class="blob blob--2"></div>
+  <div class="blob blob--3"></div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+<div class="dot-rail" id="dotRail" aria-hidden="true"></div>
+
+<main>
+
+  <!-- Hero -->
+  <section id="s-hero" class="hero" data-label="Intro">
+    <div class="hero__inner">
+      <div class="name-wrap">
+        <p class="name" data-hero-name>김용환</p>
+        <p class="name-en mono" data-reveal>Kim Yong Hwan</p>
+      </div>
+      <div class="role-row" data-reveal><span class="bar"></span><p class="role mono">Software Engineer</p></div>
+      <p class="desc" data-reveal>내가 무엇을 할 수 있는지보다, 팀에 지금 무엇이 필요한지를 먼저 고민합니다.
+팀에서 맡은 역할을 기준으로 문제를 바라보고, 근거를 바탕으로 기술적 선택을 하며 함께 더 나은 결과를 만들어갑니다.</p>
+    </div>
+  </section>
+
+  <!-- ===== Chapter 01: SubMate ===== -->
+  <section id="proj-submate" class="chapter" data-label="SubMate" data-accent="violet">
+    <div class="chapter__glow"></div>
+    <div class="chapter__watermark" aria-hidden="true">01</div>
+    <div class="chapter__panel glass">
+      <div class="chapter__index"><span class="n">PROJECT 01</span><span class="total">/ 02</span></div>
+      <div class="chapter__title-row">
+        <img class="chapter__logo" src="data:image/png;base64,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" alt="SubMate logo">
+        <h2 class="chapter__name">SubMate</h2>
+      </div>
+      <p class="chapter__tagline">구독 공유 서비스 SubMate의 백엔드를 맡아, 자동결제 파이프라인의 성능과 정합성을 개선했습니다.</p>
+      <div class="chapter__meta">
+        <div>Role<strong>팀장 · 백엔드 · CI/CD</strong></div>
+        <div>Stack<strong>Java · Spring Boot · AWS · Docker · MyBatis · MySQL</strong></div>
+        <div>Period<strong>2026.04 — 2026.06</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SubMate 세부 작업 01: 결제 파이프라인 -->
+  <section id="work-payment" class="section work-item">
+    <div class="work-item__head">
+      <h3 class="work-item__title">결제 파이프라인 트랜잭션 경계 재설계</h3>
+      <p class="work-item__summary">단일 트랜잭션에 묶여 있던 자동결제 실행을 비동기 구조로 재설계해, PG 호출 대기 시간을 DB 트랜잭션 밖으로 분리했습니다.</p>
+    </div>
+
+    <div class="proj-meta" data-reveal>
+      <div class="proj-meta__item glass"><div class="k mono">DOMAIN</div><div class="v">자동결제 · Toss Payments Billing</div></div>
+    </div>
+
+    <div class="subsection glass">
+      <div class="subsection__label" data-reveal>문제 원인</div>
+      <p class="body-text" data-reveal>기존 자동결제는 파티원 전체의 결제 처리를 하나의 트랜잭션에서 수행했습니다. 각 결제 과정에서 발생하는 PG 호출 대기 시간만큼 DB 트랜잭션과 커넥션이 유지되어, 결제 요청이 집중되는 시점에 응답 지연이 증가했습니다.</p>
+      <p class="body-text" data-reveal>또한 하나의 트랜잭션에서 여러 결제를 처리하면서 일부 결제의 PG 처리가 완료된 이후 후속 결제에서 예외가 발생하면 전체 로컬 트랜잭션이 롤백될 수 있었습니다. 이 경우 이미 완료된 PG 결제와 로컬 DB의 결제 상태가 불일치할 수 있었습니다.</p>
+      <div class="code-window" data-reveal>
+        <div class="code-window__bar">
+          <span class="tl-dots"><i></i><i></i><i></i></span>
+          <span class="code-window__file mono">AutoPaymentService.java <em>· 전</em></span>
+        </div>
+        <div class="code-window__body"><pre><span class="an">@Transactional</span>
+<span class="kw">public void</span> execute(<span class="typ">Long</span> partyId, <span class="typ">Long</span> partyCycleId) {
+    <span class="kw">for</span> (<span class="typ">PaymentChargeTarget</span> target : paymentTargets.<span class="fn">targets</span>()) {
+        <span class="cm">// PG 호출이 트랜잭션 내부에서 그대로 블로킹</span>
+        tossPaymentClient.<span class="fn">executeBillingPayment</span>(...);
+        <span class="cm">// 실패 시 메서드 전체(이미 성공한 멤버 포함) 롤백</span>
+    }
+}</pre></div>
+      </div>
+    </div>
+
+    <div class="subsection glass">
+      <div class="subsection__label" data-reveal>해결 과정</div>
+      <p class="body-text" data-reveal>자동결제 처리에서 외부 PG 호출과 DB 상태 변경의 경계를 분리했습니다. 결제 대상과 처리 상태를 먼저 DB에 반영한 후 PG 결제를 수행하고, PG 응답에 따른 결제 결과는 별도의 트랜잭션에서 반영하도록 구조를 변경했습니다.</p>
+      <p class="body-text" data-reveal>PG 호출은 전용 비동기 스레드풀에서 수행하여 외부 API 응답을 기다리는 동안 DB 커넥션을 점유하지 않도록 했습니다.</p>
+
+      <div class="phase-flow" data-reveal>
+        <div class="phase-box"><div class="num">PHASE 1</div><div class="name">선점 · Tx</div><div class="desc">CAS로 상태 선점</div></div>
+        <div class="phase-arrow">→</div>
+        <div class="phase-box no-tx"><div class="num">PHASE 2</div><div class="name">PG 호출</div><div class="desc">트랜잭션 없음 · ~600ms</div></div>
+        <div class="phase-arrow">→</div>
+        <div class="phase-box"><div class="num">PHASE 3</div><div class="name">결과 반영 · Tx</div><div class="desc">markPaid</div></div>
+      </div>
+
+      <div class="tx-compare" data-reveal>
+        <div class="tx-row">
+          <div class="tx-row__label"><span>전 — DB 트랜잭션 구간</span><span class="dur">~610ms</span></div>
+          <div class="tx-bar-track"><div class="tx-bar-fill" data-target="70"></div></div>
+        </div>
+        <div class="tx-row">
+          <div class="tx-row__label"><span>후 — DB 트랜잭션 구간</span><span class="dur">~10ms</span></div>
+          <div class="tx-bar-track"><div class="tx-bar-fill" data-target="7"></div></div>
+        </div>
+      </div>
+
+      <p class="body-text" data-reveal style="margin-top:24px;">각 사이클과 멤버의 상태 변경에는 조건부 UPDATE(CAS)를 적용해 동일한 결제 대상의 중복 처리를 방지했습니다. 또한 DB 변경이 정상적으로 커밋된 이후에만 후속 이벤트가 발행되도록 구성했습니다.</p>
+
+      <div class="code-window" data-reveal>
+        <div class="code-window__bar">
+          <span class="tl-dots"><i></i><i></i><i></i></span>
+          <span class="code-window__file mono">party_cycle CAS 전이</span>
+          <span class="code-window__tag mono">MyBatis</span>
+        </div>
+        <div class="code-window__body"><pre><span class="kw">UPDATE</span> party_cycle <span class="kw">SET</span> status = <span class="str">'PROCESSING'</span>
+<span class="kw">WHERE</span> id = #{partyCycleId} <span class="kw">AND</span> status = <span class="str">'PAYMENT_PENDING'</span></pre></div>
+      </div>
+    </div>
+
+    <div class="subsection glass">
+      <div class="subsection__label" data-reveal>결과</div>
+      <p class="body-text" data-reveal>동일한 Locust 시나리오에서 리팩토링 전후의 성능을 비교했습니다. DB 트랜잭션 구간을 외부 PG 호출과 분리한 결과, DB 트랜잭션 점유 시간은 약 610ms에서 10ms 수준으로 감소했습니다.</p>
+
+      <div class="stat-row" data-reveal>
+        <div class="stat-card glass"><div class="num" data-count="-71" data-suffix="%">0%</div><div class="lbl">p95 지연시간</div></div>
+        <div class="stat-card glass"><div class="num" data-count="30" data-suffix="%" data-prefix="+">0%</div><div class="lbl">처리량 (RPS)</div></div>
+        <div class="stat-card glass"><div class="num" data-count="0" data-suffix="%">0%</div><div class="lbl">실패율 유지</div></div>
+      </div>
+
+      <table class="metrics" data-reveal>
+        <thead><tr><th>지표</th><th>리팩토링 전</th><th>리팩토링 후</th><th>변화</th></tr></thead>
+        <tbody>
+          <tr><td>총 요청 수</td><td>119,595건</td><td>126,362건</td><td class="delta">증가</td></tr>
+          <tr><td>RPS</td><td>199.22</td><td>258.38</td><td class="delta">약 30% 증가</td></tr>
+          <tr><td>실패율</td><td>0%</td><td>0%</td><td class="delta">유지</td></tr>
+          <tr><td>Median</td><td>270ms</td><td>91ms</td><td class="delta">약 66% 감소</td></tr>
+          <tr><td>p95</td><td>1,800ms</td><td>520ms</td><td class="delta">약 71% 감소</td></tr>
+          <tr><td>p99</td><td>3,400ms</td><td>1,300ms</td><td class="delta">약 62% 감소</td></tr>
+          <tr><td>평균 응답</td><td>543.53ms</td><td>162.87ms</td><td class="delta">약 70% 감소</td></tr>
+          <tr><td>Max</td><td>15,542ms</td><td>2,828ms</td><td class="delta">약 82% 감소</td></tr>
+        </tbody>
+      </table>
+
+      <p class="body-text" data-reveal style="margin-top:20px;">리팩토링 이후 RPS는 199.22 → 258.38로 약 30% 증가했고, p95 응답 시간은 1,800ms → 520ms로 약 71% 감소했습니다. 외부 PG 호출에 따른 DB 커넥션 점유를 제거하면서 처리량과 응답 시간이 함께 개선되었습니다.</p>
+      <p class="body-text" data-reveal>외부 PG 호출을 DB 트랜잭션과 분리하고, 결제 단위별 상태 전이와 멱등 처리를 적용해 DB 커넥션 점유 시간을 줄이면서 결제 상태의 일관성을 유지할 수 있도록 개선했습니다.</p>
+    </div>
+  </section>
+
+  <!-- ===== Chapter 02: 웨딩픽 ===== -->
+  <section id="proj-02" class="chapter" data-label="웨딩픽" data-accent="amber">
+    <div class="chapter__glow"></div>
+    <div class="chapter__watermark" aria-hidden="true">02</div>
+    <div class="chapter__panel glass">
+      <div class="chapter__index"><span class="n">PROJECT 02</span><span class="total">/ 02</span></div>
+      <div class="chapter__title-row">
+        <img class="chapter__logo" src="data:image/png;base64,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" alt="웨딩픽 logo">
+        <h2 class="chapter__name">웨딩픽</h2>
+      </div>
+      <p class="chapter__tagline">결제 파이프라인에서 발생할 수 있는 이벤트 중복, 결제 재요청, 잘못된 상태 전이를 각 처리 단계에서 방어하도록 설계했습니다.</p>
+      <div class="chapter__meta">
+        <div>도메인<strong>결제 · 주문 · Toss Payments</strong></div>
+        <div>핵심 원칙<strong>계층별 정합성 설계</strong></div>
+        <div>역할<strong>팀장 · 백엔드</strong></div>
+        <div>Period<strong>2025.10 — 2025.12</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 웨딩픽 세부 01: 아키텍처 및 데이터 흐름 -->
+  <section id="work-02-01" class="section work-item">
+    <div class="work-item__head">
+      <h3 class="work-item__title">아키텍처 및 데이터 흐름</h3>
+      <p class="work-item__summary">예약 승인부터 결제 확정까지의 각 단계에서 이벤트 재처리, 결제 요청 재시도, 잘못된 상태 전이가 발생할 수 있었습니다. 각 단계의 특성에 맞춰 중복 처리를 방지하고 상태 변경을 제한했습니다.</p>
+    </div>
+
+    <div class="proj-meta" data-reveal>
+      <div class="proj-meta__item glass"><div class="k mono">ROLE</div><div class="v">결제 · 주문 도메인 설계 및 구현</div></div>
+      <div class="proj-meta__item glass"><div class="k mono">적용 범위</div><div class="v">예약 승인 → 주문 생성 → 결제 확인 → 상태 확정</div></div>
+    </div>
+
+    <div class="subsection glass">
+      <div class="subsection__label" data-reveal>파이프라인</div>
+      <div class="pipeline" data-reveal>
+        <div class="pipeline__track"><div class="pipeline__track-fill" id="pipeFill"></div></div>
+        <div class="pipeline__step">
+          <div class="pipeline__dot"></div>
+          <div class="pipeline__body"><div class="pipeline__name">예약 승인</div></div>
+        </div>
+        <div class="pipeline__step">
+          <div class="pipeline__dot"></div>
+          <div class="pipeline__body">
+            <div class="pipeline__name">예약 승인 이벤트 발행</div>
+            <div class="pipeline__detail mono">AFTER_COMMIT</div>
+          </div>
+        </div>
+        <div class="pipeline__step is-guard">
+          <div class="pipeline__dot"></div>
+          <div class="pipeline__body">
+            <div class="pipeline__name">주문 생성 · 리스너</div>
+            <div class="pipeline__detail mono">REQUIRES_NEW 트랜잭션</div>
+            <div class="pipeline__guard"><span class="guard-chip">GUARD</span><span>중복 생성 방지</span></div>
+          </div>
+        </div>
+        <div class="pipeline__step is-guard">
+          <div class="pipeline__dot"></div>
+          <div class="pipeline__body">
+            <div class="pipeline__name">결제 확인 요청</div>
+            <div class="pipeline__detail mono">PaymentConfirmService → Toss PG 호출</div>
+            <div class="pipeline__guard"><span class="guard-chip">GUARD</span><span>재확인 · 금액 검증</span></div>
+          </div>
+        </div>
+        <div class="pipeline__step is-guard">
+          <div class="pipeline__dot"></div>
+          <div class="pipeline__body">
+            <div class="pipeline__name">Payment 상태 확정</div>
+            <div class="pipeline__detail mono">상태머신으로 보호</div>
+            <div class="pipeline__guard"><span class="guard-chip">GUARD</span><span>잘못된 전이 차단</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="pipeline__caption" data-reveal></p>
+    </div>
+  </section>
+
+  <!-- 웨딩픽 세부 02: 설계 패턴 -->
+  <section id="work-02-02" class="section work-item">
+    <div class="work-item__head">
+      <h3 class="work-item__title">설계 패턴</h3>
+      <p class="work-item__summary">세 가드는 각각 다른 종류의 "중복"을 다룹니다 — 이벤트 재발행, 클라이언트 재시도, 잘못된 순서의 상태 변경.</p>
+    </div>
+
+    <div class="subsection glass">
+      <div class="pattern-block">
+        <div class="pattern-head" data-reveal>
+          <div class="pattern-num">1</div>
+          <div><div class="pattern-title">이벤트 기반 생성의 멱등 처리</div><div class="pattern-tag">동시성</div></div>
+        </div>
+        <div class="scenario-box" data-reveal>
+          <div class="lbl mono">시나리오</div>
+          <p>이벤트는 중복 전달될 수 있으며, 리스너 처리 중 예외가 발생하면 동일한 예약 승인 이벤트가 다시 처리될 수 있습니다.</p>
+        </div>
+        <p class="body-text" data-reveal>예약 승인 트랜잭션이 커밋된 이후 주문 생성 로직을 별도 트랜잭션으로 실행하고, 주문 생성 전에 예약 ID를 기준으로 기존 주문을 확인했습니다.</p>
+        <div class="code-window" data-reveal>
+          <div class="code-window__bar">
+            <span class="tl-dots"><i></i><i></i><i></i></span>
+            <span class="code-window__file mono">order/event/OrderCreationOnReservationApprovedListener.java</span>
+          </div>
+          <div class="code-window__body"><pre><span class="an">@Transactional</span>(propagation = <span class="typ">Propagation</span>.<span class="cn">REQUIRES_NEW</span>)
+<span class="an">@TransactionalEventListener</span>(phase = <span class="typ">TransactionPhase</span>.<span class="cn">AFTER_COMMIT</span>)
+<span class="kw">public void</span> onReservationApproved(<span class="typ">ReservationApprovedEvent</span> event) {
+    <span class="kw">if</span> (orderRepository.<span class="fn">existsByReservationId</span>(event.<span class="fn">reservationId</span>())) {
+        <span class="cm">// 이미 생성된 주문 — 다시 만들지 않는다</span>
+        <span class="kw">return</span>;
+    }
+    ...
+}</pre></div>
+        </div>
+        <div class="intent-box" data-reveal>
+          <div class="lbl mono">설계 의도</div>
+          <p>예약 승인과 주문 생성을 분리하고, 주문 생성 전에 기존 주문을 확인해 동일 이벤트가 다시 처리되어도 중복 주문이 생성되지 않도록 했습니다.</p>
+        </div>
+      </div>
+
+      <div class="pattern-block">
+        <div class="pattern-head" data-reveal>
+          <div class="pattern-num">2</div>
+          <div><div class="pattern-title">결제 확인 멱등 처리와 금액 검증</div><div class="pattern-tag">정합성 · 장애 대응</div></div>
+        </div>
+        <div class="scenario-box" data-reveal>
+          <div class="lbl mono">시나리오</div>
+          <p>결제 확인 요청 중 네트워크 타임아웃이 발생하면 클라이언트가 동일한 요청을 재전송할 수 있으며, 재시도 요청이 동시에 도착할 수도 있습니다.</p>
+        </div>
+        <p class="body-text" data-reveal>이미 결제가 완료된 주문은 기존 결제 정보를 재조회해 동일한 결과를 반환하고, 결제 금액은 클라이언트 요청값과 서버에 저장된 주문 금액을 비교해 검증했습니다.</p>
+        <div class="code-window" data-reveal>
+          <div class="code-window__bar">
+            <span class="tl-dots"><i></i><i></i><i></i></span>
+            <span class="code-window__file mono">payment/service/PaymentConfirmService.java</span>
+          </div>
+          <div class="code-window__body"><pre><span class="kw">if</span> (!order.<span class="fn">getTotalPrice</span>().<span class="fn">equals</span>(request.<span class="fn">amount</span>())) {
+    <span class="kw">throw new</span> <span class="typ">BusinessException</span>(<span class="cn">PAYMENT_AMOUNT_MISMATCH</span>);
+}
+...
+<span class="cm">// idem 보호 — 이미 PAID면 새로 만들지 않고 재조회</span>
+<span class="kw">if</span> (order.<span class="fn">getStatus</span>() == <span class="typ">OrderStatus</span>.<span class="cn">PAID</span>) {
+    <span class="kw">return</span> paymentRepository.<span class="fn">findWithOrderAndDetailsByPaymentKey</span>(toss.<span class="fn">getPaymentKey</span>())
+        .<span class="fn">orElseThrow</span>(() -> <span class="kw">new</span> <span class="typ">BusinessException</span>(<span class="cn">PAYMENT_NOT_FOUND</span>));
+}</pre></div>
+        </div>
+        <div class="code-window" data-reveal style="margin-top:14px;">
+          <div class="code-window__bar">
+            <span class="tl-dots"><i></i><i></i><i></i></span>
+            <span class="code-window__file mono">payment/entity/Payment.java</span>
+          </div>
+          <div class="code-window__body"><pre><span class="an">@OneToOne</span>(fetch = <span class="typ">FetchType</span>.<span class="cn">LAZY</span>)
+<span class="an">@JoinColumn</span>(name = <span class="str">"order_id"</span>, nullable = false, unique = true)
+<span class="kw">private</span> <span class="typ">Order</span> order;</pre></div>
+        </div>
+        <div class="intent-box" data-reveal>
+          <div class="lbl mono">설계 의도</div>
+          <p>이미 처리된 결제는 재조회해 동일한 결과를 반환하고, 동시 요청으로 중복 데이터가 생성되는 경우에는 order_id 유니크 제약으로 DB에서 최종 차단했습니다.</p>
+        </div>
+      </div>
+
+      <div class="pattern-block">
+        <div class="pattern-head" data-reveal>
+          <div class="pattern-num">3</div>
+          <div><div class="pattern-title">상태 기반 전이 가드</div><div class="pattern-tag">정합성</div></div>
+        </div>
+        <div class="scenario-box" data-reveal>
+          <div class="lbl mono">시나리오</div>
+          <p>취소 요청과 승인·거절은 서로 다른 API에서 처리되므로, 이미 처리된 상태에 이전 단계의 요청이 다시 전달되거나 잘못된 순서로 요청이 들어올 수 있습니다.</p>
+        </div>
+        <p class="body-text" data-reveal>현재 상태에서 허용된 전이만 수행하도록 엔티티에서 상태를 검증하고, 허용되지 않은 요청은 즉시 예외 처리했습니다.</p>
+        <div class="code-window" data-reveal>
+          <div class="code-window__bar">
+            <span class="tl-dots"><i></i><i></i><i></i></span>
+            <span class="code-window__file mono">payment/entity/Payment.java</span>
+          </div>
+          <div class="code-window__body"><pre><span class="kw">public void</span> approveCancel(<span class="typ">String</span> reason, <span class="typ">LocalDateTime</span> canceledAt) {
+    <span class="kw">if</span> (this.status != <span class="typ">PaymentStatus</span>.<span class="cn">CANCEL_REQUESTED</span>) {
+        <span class="kw">throw new</span> <span class="typ">IllegalStateException</span>(<span class="str">"취소 요청 상태에서만 승인 가능"</span>);
+    }
+    this.status = <span class="typ">PaymentStatus</span>.<span class="cn">CANCELED</span>;
+    this.order.<span class="fn">updateStatus</span>(<span class="typ">OrderStatus</span>.<span class="cn">CANCELED</span>);
+}</pre></div>
+        </div>
+        <div class="intent-box" data-reveal>
+          <div class="lbl mono">설계 의도</div>
+          <p>상태 검증과 변경을 엔티티의 전이 메서드에서 함께 처리해, 허용된 경로를 통해서만 상태가 변경되도록 했습니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 웨딩픽 세부 03: 검증 결과 -->
+  <section id="work-02-03" class="section work-item">
+    <div class="work-item__head">
+      <h3 class="work-item__title">검증 결과</h3>
+      <p class="work-item__summary">각 처리 단계에 중복 이벤트, 결제 재요청, 잘못된 상태 전이에 대한 방어 로직을 적용했습니다.</p>
+    </div>
+
+    <div class="subsection glass">
+      <div class="check-row" data-reveal>
+        <div class="check-card glass"><div class="mark">✓</div><div class="from">중복 이벤트</div><div class="to">주문 중복 생성 방지</div></div>
+        <div class="check-card glass"><div class="mark">✓</div><div class="from">중복 결제 요청</div><div class="to">동일 Payment 재조회</div></div>
+        <div class="check-card glass"><div class="mark">✓</div><div class="from">잘못된 상태 요청</div><div class="to">상태 변경 차단</div></div>
+      </div>
+
+      <table class="metrics" data-reveal style="margin-top:30px;">
+        <thead><tr><th>처리 단계</th><th>대응하는 상황</th><th>적용한 전략</th></tr></thead>
+        <tbody>
+          <tr><td>주문 생성</td><td>이벤트 재처리</td><td>커밋 이후 처리 · 기존 주문 확인</td></tr>
+          <tr><td>결제 확인</td><td>결제 요청 재시도</td><td>기존 Payment 재조회 · order_id 유니크 제약</td></tr>
+          <tr><td>상태 전이</td><td>잘못된 순서 요청</td><td>허용된 상태 전이만 수행</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Experience -->
+  <section id="s-experience" class="section" data-label="Career">
+    <p class="eyebrow" data-reveal>Experience</p>
+    <h2 data-reveal>경력</h2>
+    <div class="timeline">
+      <div class="timeline__track"><div class="timeline__track-fill"></div></div>
+      <ul class="timeline__list">
+        <li class="timeline__item" data-reveal><span class="timeline__dot"></span><div class="timeline__period">2026.07 — 현재</div><div><div class="timeline__org">2026 관광데이터 공모전</div><div class="timeline__role">'메디인부산' 앱 개발 중</div></div></li>
+        <li class="timeline__item" data-reveal><span class="timeline__dot"></span><div class="timeline__period">2026.04 — 2026.05</div><div><div class="timeline__org">우주항공·제조 AI 공모전 및 경진대회</div><div class="timeline__role">AI 적용 아이디어 공모전 트랙 최우수상</div></div></li>
+        <li class="timeline__item" data-reveal><span class="timeline__dot"></span><div class="timeline__period">2025.03 — 현재</div><div><div class="timeline__org">컴퓨터공학부</div><div class="timeline__role">편입학 · 동아리 '구석방' 실장</div></div></li>
+        <li class="timeline__item" data-reveal><span class="timeline__dot"></span><div class="timeline__period">2024.07 — 2024.12</div><div><div class="timeline__org">한국기술교육직업전문학교</div><div class="timeline__role">빅데이터 활용 자바 프로그래밍 전문가 과정 수료</div></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Activity -->
+  <section id="s-activity" class="section" data-label="Activity">
+    <p class="eyebrow" data-reveal>Activity</p>
+    <h2 data-reveal>활동</h2>
+    <div class="timeline">
+      <div class="timeline__track"><div class="timeline__track-fill"></div></div>
+      <ul class="timeline__list">
+        <li class="timeline__item" data-reveal><span class="timeline__dot"></span><div class="timeline__period">2026.01 — 현재</div><div><div class="timeline__org">학과 사무실 근로장학생</div><div class="timeline__role">행정 보조 업무</div></div></li>
+        <li class="timeline__item" data-reveal><span class="timeline__dot"></span><div class="timeline__period">2024.03 — 2024.06</div><div><div class="timeline__org">삼성중공업</div><div class="timeline__role">비계공 계약직 근무</div></div></li>
+        <li class="timeline__item" data-reveal><span class="timeline__dot"></span><div class="timeline__period">2021.07</div><div><div class="timeline__org">대한민국 국토종주</div><div class="timeline__role">완주</div></div></li>
+        <li class="timeline__item" data-reveal><span class="timeline__dot"></span><div class="timeline__period">2021.05 — 2022.11</div><div><div class="timeline__org">대한민국 육군 203 신속대응여단</div><div class="timeline__role">병장 만기전역</div></div></li>
+        <li class="timeline__item" data-reveal><span class="timeline__dot"></span><div class="timeline__period">2020.03</div><div><div class="timeline__org">경찰행정학과</div><div class="timeline__role">입학</div></div></li>
+        <li class="timeline__item" data-reveal><span class="timeline__dot"></span><div class="timeline__period">2018.07 — 2026.05</div><div><div class="timeline__org">헌혈 14회</div><div class="timeline__role">정기 헌혈 참여</div></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Skills + Contact -->
+  <section id="s-closing" class="section" data-label="Contact">
+    <p class="eyebrow" data-reveal>Skills</p>
+    <h2 data-reveal>다루는 것들</h2>
+    <div class="skills-grid" data-reveal>
+      <div class="skills-group"><div class="k mono">BACKEND</div><div class="tags"><span class="skill-tag">Java</span><span class="skill-tag">Spring Boot</span><span class="skill-tag">MyBatis</span><span class="skill-tag">JPA</span><span class="skill-tag">MySQL</span></div></div>
+      <div class="skills-group"><div class="k mono">INFRA</div><div class="tags"><span class="skill-tag">AWS</span><span class="skill-tag">Docker</span><span class="skill-tag">GitHub Actions</span></div></div>
+      <div class="skills-group"><div class="k mono">TESTING</div><div class="tags"><span class="skill-tag">Locust</span><span class="skill-tag">Prometheus</span><span class="skill-tag">Grafana</span></div></div>
+    </div>
+
+    <p class="eyebrow" data-reveal>Contact</p>
+    <div class="contact-card glass" data-reveal>
+      <a href="mailto:hello@example.com" class="contact__email">love123159@gnu.ac.kr</a>
+      <div class="contact__links">
+        <a href="https://github.com/lifeisgood7" class="mono" target="_blank" rel="noopener">GitHub</a>
+        <a href="#" class="mono">Resume</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span>© 2026 김용환.</span>
+  <a href="#s-hero" class="back-top">↑ Back to top</a>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// Prevent ScrollTrigger from recalculating pin positions every time the
+// mobile browser's own address/top bar collapses or expands on scroll —
+// that recalculation is what causes a dark bar/gap to flash in from the top.
+ScrollTrigger.config({ ignoreMobileResize: true });
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (prefersReducedMotion) document.documentElement.classList.add('no-motion');
+
+/* ---------- Dot rail (build from top-level sections) ---------- */
+const railTargets = [...document.querySelectorAll('main > section[data-label]')];
+const railWrap = document.getElementById('dotRail');
+railTargets.forEach((sec) => {
+  const item = document.createElement('div');
+  item.className = 'dot-rail__item';
+  item.innerHTML = `<span class="dot-rail__label mono">${sec.dataset.label}</span><span class="dot-rail__dot"></span>`;
+  railWrap.appendChild(item);
+});
+const railItems = railWrap.querySelectorAll('.dot-rail__item');
+
+railTargets.forEach((sec, i) => {
+  ScrollTrigger.create({
+    trigger: sec, start: 'top 55%', end: 'bottom 55%',
+    onToggle: (self) => railItems[i].classList.toggle('is-active', self.isActive)
+  });
+});
+
+if (!prefersReducedMotion) {
+  /* ---------- Hero name letter reveal (liquid drop-in, not a flat fade) ---------- */
+  const nameEl = document.querySelector('[data-hero-name]');
+  const text = nameEl.textContent;
+  nameEl.innerHTML = [...text].map(ch => `<span class="char">${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');
+  gsap.from(nameEl.querySelectorAll('.char'), {
+    y: '130%', opacity: 0, scale: 0.7, filter: 'blur(14px)',
+    duration: 1.1, ease: 'power4.out', stagger: 0.04, delay: 0.15
+  });
+
+  /* ---------- Generic reveal: liquid-glass "condense" instead of a plain fade-up.
+     Panels arrive slightly scaled up and blurred, as if focusing through glass,
+     and settle with a soft glass-like overshoot. ---------- */
+  document.querySelectorAll('main > section, footer').forEach((section) => {
+    const targets = section.querySelectorAll('[data-reveal]');
+    if (!targets.length) return;
+    gsap.from(targets, {
+      y: 34, opacity: 0, scale: 0.94, filter: 'blur(18px)',
+      duration: 1.0, ease: 'power3.out', stagger: 0.09,
+      scrollTrigger: { trigger: section, start: 'top 82%', toggleActions: 'play none none reverse' }
+    });
+  });
+
+  /* =====================================================================
+     MASTER 10-SECOND TIMELINE
+     One continuous GSAP timeline whose local clock runs 0 → 10 "seconds".
+     A single ScrollTrigger maps the ENTIRE page's scroll distance onto that
+     clock (scrub smooths playback so it never jitters), so scrolling from
+     top to bottom always plays through the same one-take, ~10s liquid-glass
+     sequence — ambient background hue drift, blob morphing, and a specular
+     sheen sweeping across every glass surface in sync.
+     ===================================================================== */
+  const master = gsap.timeline({ paused: true });
+
+  // 0 → 10s: background hue drifts through a full spectrum once
+  master.to(document.documentElement, { '--hue': '340deg', duration: 10, ease: 'none' }, 0);
+
+  // Specular sheen sweeps diagonally across every .glass surface, twice over
+  master.to(document.documentElement, { '--sheen-x': '85%', '--sheen-y': '75%', duration: 5, ease: 'sine.inOut' }, 0);
+  master.to(document.documentElement, { '--sheen-x': '15%', '--sheen-y': '15%', duration: 5, ease: 'sine.inOut' }, 5);
+
+  // Liquid turbulence on the background blobs breathes in and out (the "warp")
+  const liquidTurb = document.getElementById('liquidTurb');
+  const liquidDisp = document.getElementById('liquidDisp');
+  const turbProxy = { freq: 0.008, scale: 70 };
+  master.to(turbProxy, {
+    freq: 0.02, scale: 120, duration: 5, ease: 'sine.inOut',
+    onUpdate: () => {
+      liquidTurb.setAttribute('baseFrequency', `${turbProxy.freq.toFixed(4)} ${(turbProxy.freq * 1.5).toFixed(4)}`);
+      liquidDisp.setAttribute('scale', turbProxy.scale.toFixed(1));
+    }
+  }, 0);
+  master.to(turbProxy, {
+    freq: 0.008, scale: 70, duration: 5, ease: 'sine.inOut',
+    onUpdate: () => {
+      liquidTurb.setAttribute('baseFrequency', `${turbProxy.freq.toFixed(4)} ${(turbProxy.freq * 1.5).toFixed(4)}`);
+      liquidDisp.setAttribute('scale', turbProxy.scale.toFixed(1));
+    }
+  }, 5);
+
+  // Blobs drift slowly through the whole 10s, tracing a long liquid path
+  master.to('.blob--1', { x: 90, y: 60, scale: 1.15, duration: 10, ease: 'sine.inOut' }, 0);
+  master.to('.blob--2', { x: -80, y: 90, scale: 0.9, duration: 10, ease: 'sine.inOut' }, 0);
+  master.to('.blob--3', { x: 60, y: -50, scale: 1.1, duration: 10, ease: 'sine.inOut' }, 0);
+
+  ScrollTrigger.create({
+    trigger: document.documentElement,
+    start: 'top top',
+    end: 'bottom bottom',
+    scrub: 0.6,
+    animation: master
+  });
+
+  /* ---------- Background blobs: idle micro-drift on top of the master path ---------- */
+  gsap.to('.blob--1', { rotation: 8, duration: 14, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  gsap.to('.blob--2', { rotation: -8, duration: 18, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  gsap.to('.blob--3', { rotation: 6, duration: 16, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  /* NOTE: #bg-scene deliberately does NOT get a scroll-linked translateY.
+     It's position:fixed and sized to exactly cover the viewport (inset:0);
+     shifting it down on scroll opens a gap at the top with nothing drawn in
+     it, which reads as a solid dark bar "following" the scroll. The blobs
+     already drift/rotate on their own (above) and via the master timeline,
+     so the scene never feels static without needing to move the whole layer. */
+
+  /* ---------- Timeline draw (Experience + Activity) ---------- */
+  document.querySelectorAll('.timeline').forEach((tl) => {
+    const fill = tl.querySelector('.timeline__track-fill');
+    if (!fill) return;
+    gsap.to(fill, {
+      scaleY: 1, ease: 'none',
+      scrollTrigger: { trigger: tl, start: 'top 70%', end: 'bottom 80%', scrub: 0.5 }
+    });
+  });
+
+  /* ---------- Pipeline draw (Project 02) ---------- */
+  const pipeline = document.querySelector('.pipeline');
+  if (pipeline) {
+    gsap.to('#pipeFill', {
+      scaleY: 1, ease: 'none',
+      scrollTrigger: { trigger: pipeline, start: 'top 75%', end: 'bottom 85%', scrub: 0.5 }
+    });
+    gsap.from(pipeline.querySelectorAll('.pipeline__step'), {
+      x: -16, opacity: 0, filter: 'blur(10px)', duration: 0.6, ease: 'power2.out', stagger: 0.12,
+      scrollTrigger: { trigger: pipeline, start: 'top 78%', toggleActions: 'play none none reverse' }
+    });
+  }
+
+  /* ---------- Stat count-up ---------- */
+  document.querySelectorAll('.stat-card .num').forEach((el) => {
+    const target = Number(el.dataset.count);
+    const suffix = el.dataset.suffix || '';
+    const prefix = el.dataset.prefix || '';
+    const counter = { v: 0 };
+    ScrollTrigger.create({
+      trigger: el, start: 'top 85%', once: true,
+      onEnter: () => gsap.to(counter, {
+        v: target, duration: 1.3, ease: 'power2.out',
+        onUpdate: () => { el.textContent = `${prefix}${Math.round(counter.v)}${suffix}`; }
+      })
+    });
+  });
+
+  /* ---------- Chapter "dive-through" ----------
+     The cover is NEVER faded/scaled on the way in — it scrolls up into place at
+     full opacity like normal content, so it's sharp the instant it's readable.
+     Once pinned it then holds completely still (no motion at all) for the vast
+     majority of the pinned scroll distance — a long, genuinely sharp frame, not
+     a lingering fade. Only at the very end does it dive through, and that dive
+     is the SAME timeline as the next work item's head zooming in, so the handoff
+     is one continuous push rather than two disconnected cuts. */
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 860px)', () => {
+    document.querySelectorAll('.chapter').forEach((ch) => {
+      const panel = ch.querySelector('.chapter__panel');
+      const watermark = ch.querySelector('.chapter__watermark');
+      const glow = ch.querySelector('.chapter__glow');
+      const nextHead = ch.nextElementSibling ? ch.nextElementSibling.querySelector('.work-item__head') : null;
+
+      gsap.set([panel, watermark, glow], { transformOrigin: '50% 50%' });
+      if (nextHead) gsap.set(nextHead, { scale: 1.06, opacity: 0, filter: 'blur(14px)', transformOrigin: '50% 50%' });
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: ch, start: 'top top', end: '+=230%', scrub: 0.3,
+          pin: true, pinSpacing: true, anticipatePin: 1
+        }
+      });
+      // long, fully static, fully sharp hold — nothing moves, nothing fades
+      tl.to({}, { duration: 2.0 })
+        // dive through — cover recedes through liquid glass while the next
+        // work item's head zooms in at the exact same moment. Opacity floors
+        // at 0.08 (not 0) so the screen never reads as a flat black sheet.
+        .to(panel, { scale: 1.3, opacity: 0.08, filter: 'blur(24px)', duration: 0.45, ease: 'power1.in' })
+        .to(watermark, { scale: 1.55, opacity: 0, duration: 0.45, ease: 'power1.in' }, '<')
+        .to(glow, { opacity: 0.06, scale: 1.25, duration: 0.45, ease: 'power1.in' }, '<');
+      if (nextHead) tl.to(nextHead, { scale: 1, opacity: 1, filter: 'blur(0px)', duration: 0.45, ease: 'power1.out' }, '<');
+
+      return () => { tl.scrollTrigger && tl.scrollTrigger.kill(); tl.kill(); };
+    });
+  });
+
+  /* ---------- Every other work-item head also "arrives" with a deliberate
+     zoom-through-glass (not the flat generic fade) so scrolling from step to
+     step within a project keeps the same sense of depth the cover's dive
+     established — not just a one-off at the very top. The two heads driven
+     by the chapter dive above are excluded here to avoid double-animating. ---------- */
+  document.querySelectorAll('.work-item__head').forEach((head) => {
+    if (head.closest('#work-payment') || head.closest('#work-02-01')) return;
+    gsap.from(head, {
+      scale: 1.08, opacity: 0, filter: 'blur(16px)', duration: 0.9, ease: 'power2.out',
+      scrollTrigger: { trigger: head, start: 'top 82%', toggleActions: 'play none none reverse' }
+    });
+  });
+
+  /* ---------- Pointer-tracked sheen + tilt on chapter panels (premium, tactile) ---------- */
+  if (window.matchMedia('(pointer: fine)').matches) {
+    document.querySelectorAll('.chapter__panel').forEach((panel) => {
+      const chapter = panel.closest('.chapter');
+      const setRX = gsap.quickTo(panel, 'rotationX', { duration: 0.6, ease: 'power3.out' });
+      const setRY = gsap.quickTo(panel, 'rotationY', { duration: 0.6, ease: 'power3.out' });
+      chapter.addEventListener('mousemove', (e) => {
+        const r = panel.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        setRY(px * 5);
+        setRX(py * -5);
+        panel.style.setProperty('--sheen-x', `${(px + 0.5) * 100}%`);
+        panel.style.setProperty('--sheen-y', `${(py + 0.5) * 100}%`);
+      });
+      chapter.addEventListener('mouseleave', () => { setRX(0); setRY(0); });
+    });
+  }
+} else {
+  document.querySelectorAll('.stat-card .num').forEach((el) => {
+    const target = Number(el.dataset.count);
+    const suffix = el.dataset.suffix || '';
+    const prefix = el.dataset.prefix || '';
+    el.textContent = `${prefix}${target}${suffix}`;
+  });
+}
+
+/* ---------- tx bar fills (always) ---------- */
+document.querySelectorAll('.tx-bar-fill').forEach((bar) => {
+  const target = Number(bar.dataset.target);
+  if (prefersReducedMotion) { bar.style.width = `${target}%`; return; }
+  gsap.to(bar, {
+    width: `${target}%`, duration: 0.9, ease: 'power2.out',
+    scrollTrigger: { trigger: bar, start: 'top 85%', toggleActions: 'play none none reverse' }
+  });
+});
+
+/* ---------- Cursor glow (desktop only) ---------- */
+if (!prefersReducedMotion && window.matchMedia('(pointer: fine)').matches) {
+  const glow = document.getElementById('cursorGlow');
+  const setX = gsap.quickTo(glow, 'x', { duration: 0.5, ease: 'power3.out' });
+  const setY = gsap.quickTo(glow, 'y', { duration: 0.5, ease: 'power3.out' });
+  window.addEventListener('mousemove', (e) => {
+    setX(e.clientX); setY(e.clientY);
+    gsap.to(glow, { opacity: 1, duration: 0.3, overwrite: 'auto' });
+  });
+  window.addEventListener('mouseleave', () => gsap.to(glow, { opacity: 0, duration: 0.4 }));
+}
+</script>
+
+</body>
+</html>
